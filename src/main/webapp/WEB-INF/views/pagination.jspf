@@ -1,0 +1,83 @@
+<c:if test="${not empty pageInfo and pageInfo.total > 0}">
+    <nav class="pagination" aria-label="分页导航">
+        <c:choose>
+            <c:when test="${pageInfo.hasPreviousPage}">
+                <c:url var="pagerPrevUrl" value="${pagerBase}">
+                    <c:param name="pageNo" value="${pageInfo.prePage}"/>
+                    <c:if test="${not empty pagerKeyword}"><c:param name="keyword" value="${pagerKeyword}"/></c:if>
+                    <c:if test="${not empty pagerCategoryId}"><c:param name="categoryId" value="${pagerCategoryId}"/></c:if>
+                    <c:if test="${not empty pagerStatus}"><c:param name="status" value="${pagerStatus}"/></c:if>
+                </c:url>
+                <a class="page-btn page-arrow" href="${pagerPrevUrl}" rel="prev">← 上一页</a>
+            </c:when>
+            <c:otherwise>
+                <span class="page-btn page-arrow is-disabled" aria-disabled="true">← 上一页</span>
+            </c:otherwise>
+        </c:choose>
+
+        <c:set var="pagerStart" value="${pageInfo.pageNum - 2}"/>
+        <c:if test="${pagerStart lt 1}"><c:set var="pagerStart" value="1"/></c:if>
+        <c:set var="pagerEnd" value="${pagerStart + 4}"/>
+        <c:if test="${pagerEnd gt pageInfo.pages}">
+            <c:set var="pagerEnd" value="${pageInfo.pages}"/>
+            <c:set var="pagerStart" value="${pagerEnd - 4}"/>
+            <c:if test="${pagerStart lt 1}"><c:set var="pagerStart" value="1"/></c:if>
+        </c:if>
+
+        <span class="page-numbers">
+            <c:if test="${pagerStart gt 1}">
+                <c:url var="pagerFirstUrl" value="${pagerBase}">
+                    <c:param name="pageNo" value="1"/>
+                    <c:if test="${not empty pagerKeyword}"><c:param name="keyword" value="${pagerKeyword}"/></c:if>
+                    <c:if test="${not empty pagerCategoryId}"><c:param name="categoryId" value="${pagerCategoryId}"/></c:if>
+                    <c:if test="${not empty pagerStatus}"><c:param name="status" value="${pagerStatus}"/></c:if>
+                </c:url>
+                <a class="page-btn" href="${pagerFirstUrl}" aria-label="第 1 页">1</a>
+                <c:if test="${pagerStart gt 2}"><span class="page-ellipsis" aria-hidden="true">…</span></c:if>
+            </c:if>
+            <c:forEach begin="${pagerStart}" end="${pagerEnd}" var="pagerIndex">
+                <c:choose>
+                    <c:when test="${pagerIndex eq pageInfo.pageNum}">
+                        <span class="page-btn is-current" aria-current="page">${pagerIndex}</span>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="pagerPageUrl" value="${pagerBase}">
+                            <c:param name="pageNo" value="${pagerIndex}"/>
+                            <c:if test="${not empty pagerKeyword}"><c:param name="keyword" value="${pagerKeyword}"/></c:if>
+                            <c:if test="${not empty pagerCategoryId}"><c:param name="categoryId" value="${pagerCategoryId}"/></c:if>
+                            <c:if test="${not empty pagerStatus}"><c:param name="status" value="${pagerStatus}"/></c:if>
+                        </c:url>
+                        <a class="page-btn" href="${pagerPageUrl}" aria-label="第 ${pagerIndex} 页">${pagerIndex}</a>
+                    </c:otherwise>
+                </c:choose>
+            </c:forEach>
+            <c:if test="${pagerEnd lt pageInfo.pages}">
+                <c:if test="${pagerEnd lt pageInfo.pages - 1}"><span class="page-ellipsis" aria-hidden="true">…</span></c:if>
+                <c:url var="pagerLastUrl" value="${pagerBase}">
+                    <c:param name="pageNo" value="${pageInfo.pages}"/>
+                    <c:if test="${not empty pagerKeyword}"><c:param name="keyword" value="${pagerKeyword}"/></c:if>
+                    <c:if test="${not empty pagerCategoryId}"><c:param name="categoryId" value="${pagerCategoryId}"/></c:if>
+                    <c:if test="${not empty pagerStatus}"><c:param name="status" value="${pagerStatus}"/></c:if>
+                </c:url>
+                <a class="page-btn" href="${pagerLastUrl}" aria-label="第 ${pageInfo.pages} 页">${pageInfo.pages}</a>
+            </c:if>
+        </span>
+
+        <c:choose>
+            <c:when test="${pageInfo.hasNextPage}">
+                <c:url var="pagerNextUrl" value="${pagerBase}">
+                    <c:param name="pageNo" value="${pageInfo.nextPage}"/>
+                    <c:if test="${not empty pagerKeyword}"><c:param name="keyword" value="${pagerKeyword}"/></c:if>
+                    <c:if test="${not empty pagerCategoryId}"><c:param name="categoryId" value="${pagerCategoryId}"/></c:if>
+                    <c:if test="${not empty pagerStatus}"><c:param name="status" value="${pagerStatus}"/></c:if>
+                </c:url>
+                <a class="page-btn page-arrow" href="${pagerNextUrl}" rel="next">下一页 →</a>
+            </c:when>
+            <c:otherwise>
+                <span class="page-btn page-arrow is-disabled" aria-disabled="true">下一页 →</span>
+            </c:otherwise>
+        </c:choose>
+
+        <p class="pagination-summary">第 <strong>${pageInfo.pageNum}</strong> / ${pageInfo.pages} 页 · 共 <strong>${pageInfo.total}</strong> 条 · 每页 ${pageInfo.pageSize} 条</p>
+    </nav>
+</c:if>

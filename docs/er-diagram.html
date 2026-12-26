@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>book_market · ER 图</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative; width: 1600px; height: 1000px; overflow: hidden;
+    color: #28362f; font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background-color: #f5efe2;
+    background-image:
+      radial-gradient(circle at 93% 5%, rgba(23,63,50,.09), transparent 26%),
+      radial-gradient(circle at 4% 98%, rgba(217,130,75,.13), transparent 28%),
+      repeating-linear-gradient(0deg, rgba(72,58,36,.02) 0 1px, transparent 1px 5px);
+  }
+  .heading { position: absolute; left: 62px; top: 34px; }
+  .kicker { color: #bd5c2d; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
+  h1 { margin: 7px 0 3px; color: #173f32; font-family: "STZhongsong", "SimSun", serif; font-size: 40px; line-height: 1.2; letter-spacing: .02em; }
+  .sub { color: #5b6a61; font-size: 13px; }
+  .badge { position: absolute; right: 62px; top: 54px; display: flex; gap: 8px; align-items: center; }
+  .badge span { padding: 7px 13px; border: 1px solid rgba(23,63,50,.16); border-radius: 999px; background: rgba(255,252,245,.72); color: #526257; font-size: 11.5px; font-weight: 700; }
+  .legend { position: absolute; left: 62px; bottom: 22px; display: flex; align-items: center; gap: 15px; color: #7a857b; font-size: 11.5px; }
+  .legend b { display: inline-block; min-width: 25px; margin-right: 3px; padding: 1px 5px; border-radius: 4px; background: #173f32; color: #fff5e0; font-family: Consolas, monospace; font-size: 10px; text-align: center; }
+  .legend .line { width: 24px; height: 2px; border-radius: 2px; background: #2b6b52; margin-right: 4px; vertical-align: middle; display: inline-block; }
+  .legend .line.orange { background: #cf6d3d; }
+  svg.links { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; z-index: 1; overflow: visible; }
+  .label-bg { fill: #f5efe2; stroke: rgba(23,63,50,.12); stroke-width: 1; }
+  .rel-label { font-family: "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; }
+  .entity { position: absolute; z-index: 3; overflow: hidden; border: 1px solid rgba(65,78,60,.15); border-radius: 16px; background: #fffcf5; box-shadow: 0 14px 30px rgba(45,34,20,.11), 0 2px 5px rgba(45,34,20,.06); }
+  .entity-head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 16px 10px; color: #fff8ea; }
+  .entity-head h2 { margin: 0; font-family: "STZhongsong", "SimSun", serif; font-size: 24px; line-height: 1.2; letter-spacing: .04em; }
+  .entity-head .en { opacity: .68; font-size: 9.5px; font-weight: 700; letter-spacing: .15em; }
+  .user .entity-head { background: #173f32; }
+  .category .entity-head { background: #7c6028; }
+  .book .entity-head { background: #a84f2c; }
+  .message .entity-head { background: #245a65; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  col.key { width: 42px; } col.name { width: 120px; } col.type { width: 126px; }
+  thead th { padding: 5px 6px 4px; border-bottom: 1px solid rgba(23,63,50,.13); background: rgba(23,63,50,.035); color: #8b9288; font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-align: left; }
+  thead th:first-child { padding-left: 14px; }
+  tbody td { padding: 4px 6px; border-bottom: 1px solid rgba(23,63,50,.075); font-size: 11.8px; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+  tbody td:first-child { padding-left: 14px; }
+  tbody td:nth-child(2) { color: #173f32; font-family: Consolas, "Cascadia Code", monospace; font-size: 12px; font-weight: 700; }
+  tbody td:nth-child(3) { color: #4c6a5c; font-family: Consolas, "Cascadia Code", monospace; font-size: 11.2px; }
+  tbody td:nth-child(4) { color: #657267; font-size: 10.6px; line-height: 1.32; white-space: normal; overflow-wrap: anywhere; word-break: break-word; padding-top: 3px; padding-bottom: 3px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .k { display: inline-block; min-width: 25px; padding: 1px 4px; border-radius: 4px; font-family: Consolas, monospace; font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.55; }
+  .pk { background: #e8b76a; color: #4c3514; }
+  .fk { background: #dce9ed; color: #245a65; }
+  .uk { background: #f2dcc8; color: #954d29; }
+  .entity-foot { padding: 7px 14px 8px; border-top: 1px dashed rgba(23,63,50,.17); background: rgba(23,63,50,.027); color: #798378; font-size: 10.2px; line-height: 1.65; }
+  .entity-foot b { color: #3f5c4f; font-weight: 700; }
+  .user { left: 62px; top: 405px; width: 362px; }
+  .category { left: 62px; top: 148px; width: 362px; }
+  .book { left: 630px; top: 230px; width: 424px; }
+  .message { left: 1192px; top: 362px; width: 350px; }
+  .message col.key { width: 38px; } .message col.name { width: 98px; } .message col.type { width: 112px; }
+</style>
+</head>
+<body>
+  <div class="heading">
+    <div class="kicker">DATABASE DESIGN · ENTITY RELATIONSHIP</div>
+    <h1>book_market 实体关系图</h1>
+    <div class="sub">校园二手书交易平台 · 4 张业务表 / 4 组一对多关系 · 支撑浏览、发布、留言与后台管理</div>
+  </div>
+  <div class="badge"><span>MySQL 8.0</span><span>InnoDB</span><span>utf8mb4_general_ci</span></div>
+
+  <svg class="links" viewBox="0 0 1600 1000" aria-hidden="true">
+    <!-- category 1 : N book -->
+    <path d="M 424 232 H 535 V 292 H 630" fill="none" stroke="#2b6b52" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="424" cy="232" r="4.5" fill="#2b6b52"/><circle cx="630" cy="292" r="4.5" fill="#2b6b52"/>
+    <rect class="label-bg" x="457" y="205" width="110" height="25" rx="12.5"/>
+    <text class="rel-label" x="512" y="222" text-anchor="middle" fill="#245a42">1 : N　归类</text>
+
+    <!-- user 1 : N book -->
+    <path d="M 424 498 H 630" fill="none" stroke="#2b6b52" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="424" cy="498" r="4.5" fill="#2b6b52"/><circle cx="630" cy="498" r="4.5" fill="#2b6b52"/>
+    <rect class="label-bg" x="470" y="471" width="112" height="25" rx="12.5"/>
+    <text class="rel-label" x="526" y="488" text-anchor="middle" fill="#245a42">1 : N　发布</text>
+
+    <!-- book 1 : N message -->
+    <path d="M 1054 482 H 1192" fill="none" stroke="#cf6d3d" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="1054" cy="482" r="4.5" fill="#cf6d3d"/><circle cx="1192" cy="482" r="4.5" fill="#cf6d3d"/>
+    <rect class="label-bg" x="1080" y="455" width="120" height="25" rx="12.5"/>
+    <text class="rel-label" x="1140" y="472" text-anchor="middle" fill="#a15029">1 : N　留言</text>
+
+    <!-- user 1 : N message (绕行下方) -->
+    <path d="M 62 566 H 24 V 862 H 1367 V 667" fill="none" stroke="#cf6d3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="62" cy="566" r="4.5" fill="#cf6d3d"/><circle cx="1367" cy="667" r="4.5" fill="#cf6d3d"/>
+    <rect class="label-bg" x="626" y="841" width="164" height="28" rx="14"/>
+    <text class="rel-label" x="708" y="860" text-anchor="middle" fill="#a15029">1 : N　用户发表留言</text>
+  </svg>
+
+  <section class="entity category">
+    <div class="entity-head"><h2>category</h2><span class="en">分类表</span></div>
+    <table>
+      <colgroup><col class="key"><col class="name"><col class="type"><col></colgroup>
+      <thead><tr><th>键</th><th>字段</th><th>类型</th><th>约束 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="k pk">PK</span></td><td>id</td><td>INT</td><td>自增主键</td></tr>
+        <tr><td><span class="k uk">UK</span></td><td>name</td><td>VARCHAR(30)</td><td>NOT NULL · 分类名称</td></tr>
+        <tr><td></td><td>enabled</td><td>TINYINT</td><td>NOT NULL DEFAULT 1 · 启用标记</td></tr>
+      </tbody>
+    </table>
+    <div class="entity-foot"><b>初始 5 个分类：</b>教材 / 教辅 / 文学 / 计算机 / 其他；<b>enabled</b> 为落实“启用分类”校验而增加的字段。</div>
+  </section>
+
+  <section class="entity user">
+    <div class="entity-head"><h2>user</h2><span class="en">用户表</span></div>
+    <table>
+      <colgroup><col class="key"><col class="name"><col class="type"><col></colgroup>
+      <thead><tr><th>键</th><th>字段</th><th>类型</th><th>约束 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="k pk">PK</span></td><td>id</td><td>BIGINT</td><td>自增主键</td></tr>
+        <tr><td><span class="k uk">UK</span></td><td>username</td><td>VARCHAR(30)</td><td>NOT NULL · 全站唯一</td></tr>
+        <tr><td></td><td>password</td><td>VARCHAR(100)</td><td>NOT NULL · BCrypt 哈希</td></tr>
+        <tr><td></td><td>nickname</td><td>VARCHAR(30)</td><td>NOT NULL · 昵称</td></tr>
+        <tr><td></td><td>phone</td><td>VARCHAR(20)</td><td>NULL · 选填手机号</td></tr>
+        <tr><td></td><td>role</td><td>VARCHAR(10)</td><td>DEFAULT 'USER' · USER/ADMIN</td></tr>
+        <tr><td></td><td>status</td><td>TINYINT</td><td>DEFAULT 1 · 1正常 / 0禁用</td></tr>
+        <tr><td></td><td>create_time</td><td>DATETIME</td><td>DEFAULT CURRENT_TIMESTAMP</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="entity book">
+    <div class="entity-head"><h2>book</h2><span class="en">二手书表</span></div>
+    <table>
+      <colgroup><col class="key"><col class="name"><col class="type"><col></colgroup>
+      <thead><tr><th>键</th><th>字段</th><th>类型</th><th>约束 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="k pk">PK</span></td><td>id</td><td>BIGINT</td><td>自增主键</td></tr>
+        <tr><td></td><td>title</td><td>VARCHAR(80)</td><td>NOT NULL · 书名</td></tr>
+        <tr><td><span class="k fk">FK</span></td><td>category_id</td><td>INT</td><td>NOT NULL · → category.id</td></tr>
+        <tr><td><span class="k fk">FK</span></td><td>seller_id</td><td>BIGINT</td><td>NOT NULL · → user.id</td></tr>
+        <tr><td></td><td>price</td><td>DECIMAL(10,2)</td><td>NOT NULL · CHECK price &gt; 0</td></tr>
+        <tr><td></td><td>condition_level</td><td>VARCHAR(20)</td><td>NOT NULL · 五种品相</td></tr>
+        <tr><td></td><td>description</td><td>TEXT</td><td>NOT NULL · 详细描述</td></tr>
+        <tr><td></td><td>cover_path</td><td>VARCHAR(255)</td><td>NOT NULL · 相对文件名</td></tr>
+        <tr><td></td><td>status</td><td>VARCHAR(20)</td><td>ON_SALE / OFF_SHELF / DELETED</td></tr>
+        <tr><td></td><td>create_time</td><td>DATETIME</td><td>DEFAULT CURRENT_TIMESTAMP</td></tr>
+      </tbody>
+    </table>
+    <div class="entity-foot"><b>索引：</b>idx_book_category(category_id) · idx_book_seller(seller_id) · idx_book_status_time(status, create_time)</div>
+  </section>
+
+  <section class="entity message">
+    <div class="entity-head"><h2>message</h2><span class="en">留言表</span></div>
+    <table>
+      <colgroup><col class="key"><col class="name"><col class="type"><col></colgroup>
+      <thead><tr><th>键</th><th>字段</th><th>类型</th><th>约束 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="k pk">PK</span></td><td>id</td><td>BIGINT</td><td>自增主键</td></tr>
+        <tr><td><span class="k fk">FK</span></td><td>book_id</td><td>BIGINT</td><td>NOT NULL · → book.id</td></tr>
+        <tr><td><span class="k fk">FK</span></td><td>user_id</td><td>BIGINT</td><td>NOT NULL · → user.id</td></tr>
+        <tr><td></td><td>content</td><td>VARCHAR(500)</td><td>NOT NULL · 业务限制 300 字符</td></tr>
+        <tr><td></td><td>create_time</td><td>DATETIME</td><td>DEFAULT CURRENT_TIMESTAMP</td></tr>
+      </tbody>
+    </table>
+    <div class="entity-foot"><b>索引：</b>idx_message_book_time(book_id, create_time) · idx_message_user(user_id)</div>
+  </section>
+
+  <div class="legend">
+    <span><b>PK</b> 主键</span><span><b>FK</b> 外键</span><span><b>UK</b> 唯一索引</span>
+    <span><i class="line"></i>用户 / 分类关系</span><span><i class="line orange"></i>留言关系</span>
+    <span style="margin-left:8px">外键：ON UPDATE CASCADE · ON DELETE RESTRICT</span>
+  </div>
+</body>
+</html>

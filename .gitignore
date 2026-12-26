@@ -1,0 +1,25 @@
+# Maven 构建输出
+target/
+
+# 运行时上传目录（不进入版本库）
+upload/
+
+# 本地敏感配置：只提交 *.example，真实密码不进入 Git
+src/main/resources/db.properties
+src/main/resources/app.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 本地测试临时文件
+.tmp/
+tests/__pycache__/
+*.pyc
+
+# 日志
+*.log

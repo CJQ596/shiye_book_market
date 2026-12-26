@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.bookmarket.mapper.BookMapper">
+
+    <resultMap id="BookMap" type="Book">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="sellerId" column="seller_id"/>
+        <result property="price" column="price"/>
+        <result property="conditionLevel" column="condition_level"/>
+        <result property="description" column="description"/>
+        <result property="coverPath" column="cover_path"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="sellerNickname" column="seller_nickname"/>
+    </resultMap>
+
+    <sql id="JoinedColumns">
+        b.id, b.title, b.category_id, b.seller_id, b.price, b.condition_level,
+        b.description, b.cover_path, b.status, b.create_time,
+        c.name AS category_name, u.nickname AS seller_nickname
+    </sql>
+
+    <sql id="JoinedFrom">
+        FROM book b
+        INNER JOIN category c ON c.id = b.category_id
+        INNER JOIN `user` u ON u.id = b.seller_id
+    </sql>
+
+    <!-- 首页：只查在售；关键词同时模糊匹配书名和描述；支持分类筛选。PageHelper 会在外部包装分页。 -->
+    <select id="listOnSale" resultMap="BookMap">
+        SELECT <include refid="JoinedColumns"/>
+        <include refid="JoinedFrom"/>
+        WHERE b.status = 'ON_SALE'
+        <if test="keyword != null and keyword != ''">
+            AND (b.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR b.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null">
+            AND b.category_id = #{categoryId}
+        </if>
+        ORDER BY b.create_time DESC, b.id DESC
+    </select>
+
+    <select id="listBySeller" resultMap="BookMap">
+        SELECT <include refid="JoinedColumns"/>
+        <include refid="JoinedFrom"/>
+        WHERE b.seller_id = #{sellerId}
+          AND b.status &lt;&gt; 'DELETED'
+        ORDER BY b.create_time DESC, b.id DESC
+    </select>
+
+    <!-- 后台：所有未逻辑删除的二手书；status 为空显示全部，否则按状态筛选。 -->
+    <select id="listAdmin" resultMap="BookMap">
+        SELECT <include refid="JoinedColumns"/>
+        <include refid="JoinedFrom"/>
+        WHERE b.status &lt;&gt; 'DELETED'
+        <if test="status != null and status != ''">
+            AND b.status = #{status}
+        </if>
+        ORDER BY b.create_time DESC, b.id DESC
+    </select>
+
+    <select id="findById" resultMap="BookMap">
+        SELECT <include refid="JoinedColumns"/>
+        <include refid="JoinedFrom"/>
+        WHERE b.id = #{id}
+          AND b.status &lt;&gt; 'DELETED'
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="Book" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO book (title, category_id, seller_id, price, condition_level,
+                          description, cover_path, status)
+        VALUES (#{title}, #{categoryId}, #{sellerId}, #{price}, #{conditionLevel},
+                #{description}, #{coverPath}, #{status})
+    </insert>
+
+    <update id="updateByOwner" parameterType="Book">
+        UPDATE book
+        SET title = #{title},
+            category_id = #{categoryId},
+            price = #{price},
+            condition_level = #{conditionLevel},
+            description = #{description},
+            cover_path = #{coverPath}
+        WHERE id = #{id}
+          AND seller_id = #{sellerId}
+          AND status &lt;&gt; 'DELETED'
+    </update>
+
+    <update id="logicDeleteByOwner">
+        UPDATE book
+        SET status = 'DELETED'
+        WHERE id = #{id}
+          AND seller_id = #{sellerId}
+          AND status &lt;&gt; 'DELETED'
+    </update>
+
+    <update id="updateStatusByAdmin">
+        UPDATE book
+        SET status = #{status}
+        WHERE id = #{id}
+          AND status &lt;&gt; 'DELETED'
+    </update>
+
+    <update id="logicDeleteByAdmin">
+        UPDATE book
+        SET status = 'DELETED'
+        WHERE id = #{id}
+          AND status &lt;&gt; 'DELETED'
+    </update>
+
+    <select id="countOnSale" resultType="int">
+        SELECT COUNT(*)
+        FROM book
+        WHERE status = 'ON_SALE'
+    </select>
+</mapper>

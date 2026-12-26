@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           https://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           https://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/mvc
+           https://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <context:component-scan base-package="com.nchu.bookmarket.controller"/>
+    <mvc:annotation-driven/>
+
+    <!-- 静态资源由 Spring MVC 处理，避免被 DispatcherServlet 当成 Controller 路径 -->
+    <mvc:resources mapping="/static/**" location="/static/" cache-period="0"/>
+
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/views/"/>
+        <property name="suffix" value=".jsp"/>
+    </bean>
+
+    <!-- 与 web.xml 中 DispatcherServlet 的 <multipart-config> 配合 -->
+    <bean id="multipartResolver"
+          class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
+
+    <mvc:interceptors>
+        <!-- 需要登录的普通业务地址 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/books/publish"/>
+            <mvc:mapping path="/books/edit"/>
+            <mvc:mapping path="/books/delete"/>
+            <mvc:mapping path="/my/**"/>
+            <mvc:mapping path="/messages/**"/>
+            <mvc:mapping path="/password"/>
+            <mvc:mapping path="/logout"/>
+            <bean class="com.nchu.bookmarket.interceptor.LoginInterceptor"/>
+        </mvc:interceptor>
+
+        <!-- 后台：先登录校验，再管理员角色校验 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/admin/**"/>
+            <bean class="com.nchu.bookmarket.interceptor.LoginInterceptor"/>
+        </mvc:interceptor>
+        <mvc:interceptor>
+            <mvc:mapping path="/admin/**"/>
+            <bean class="com.nchu.bookmarket.interceptor.AdminInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
+</beans>

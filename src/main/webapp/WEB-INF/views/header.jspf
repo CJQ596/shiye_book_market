@@ -1,0 +1,69 @@
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="拾页校园二手书交易平台：发布、浏览、搜索校园里的二手书，让旧书遇见下一位同学。">
+    <title><c:out value="${pageTitle}"/> · 拾页校园二手书</title>
+    <link rel="icon" type="image/svg+xml" href="${ctx}/static/images/favicon.svg">
+    <link rel="stylesheet" href="${ctx}/static/css/style.css">
+    <script defer src="${ctx}/static/js/app.js"></script>
+</head>
+<body class="site-body ${bodyClass}">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="${ctx}/books" aria-label="拾页校园二手书首页">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="40" height="40" role="presentation">
+                    <rect width="40" height="40" rx="11" fill="currentColor"/>
+                    <path d="M12 10h11c3 0 5 2 5 5v15H16c-2.2 0-4-1.8-4-4V10z" fill="#f6e8c9"/>
+                    <path d="M17 15h6M17 19h6M17 23h4" stroke="#173f32" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M12 26c0 2.2 1.8 4 4 4h13" fill="none" stroke="#d9824b" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>拾页</strong>
+                <small>CAMPUS BOOK MARKET</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" aria-label="主导航">
+            <a class="nav-link ${activeNav eq 'home' ? 'is-active' : ''}" href="${ctx}/books">逛书架</a>
+            <c:choose>
+                <c:when test="${not empty sessionScope.loginUser}">
+                    <a class="nav-link nav-publish ${activeNav eq 'publish' ? 'is-active' : ''}" href="${ctx}/books/publish">
+                        <span aria-hidden="true">＋</span> 发布二手书
+                    </a>
+                    <a class="nav-link ${activeNav eq 'my' ? 'is-active' : ''}" href="${ctx}/my/books">我的发布</a>
+                    <c:if test="${sessionScope.loginUser.admin}">
+                        <a class="nav-link ${activeNav eq 'admin' ? 'is-active' : ''}" href="${ctx}/admin/books">管理后台</a>
+                    </c:if>
+                    <span class="nav-divider" aria-hidden="true"></span>
+                    <span class="user-chip" title="当前登录用户">
+                        <span class="user-avatar" aria-hidden="true">读</span>
+                        <span class="user-name"><c:out value="${sessionScope.loginUser.nickname}"/></span>
+                    </span>
+                    <a class="nav-link nav-quiet ${activeNav eq 'password' ? 'is-active' : ''}" href="${ctx}/password">修改密码</a>
+                    <a class="nav-link nav-quiet" href="${ctx}/logout">退出</a>
+                </c:when>
+                <c:otherwise>
+                    <a class="nav-link ${activeNav eq 'publish' ? 'is-active' : ''}" href="${ctx}/books/publish">发布二手书</a>
+                    <a class="nav-link ${activeNav eq 'login' ? 'is-active' : ''}" href="${ctx}/login">登录</a>
+                    <a class="nav-cta" href="${ctx}/register">免费注册</a>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+    </div>
+</header>
+
+<c:if test="${not empty successMessage}">
+    <div class="flash-wrap">
+        <div class="toast toast-success" role="status">
+            <span class="toast-dot" aria-hidden="true"></span>
+            <span><c:out value="${successMessage}"/></span>
+        </div>
+    </div>
+</c:if>

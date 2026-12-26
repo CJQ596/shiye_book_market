@@ -1,0 +1,35 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a class="brand brand-light" href="${ctx}/books" aria-label="拾页校园二手书首页">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" width="40" height="40" role="presentation">
+                        <rect width="40" height="40" rx="11" fill="#f2e5c9"/>
+                        <path d="M12 10h11c3 0 5 2 5 5v15H16c-2.2 0-4-1.8-4-4V10z" fill="#173f32"/>
+                        <path d="M17 15h6M17 19h6M17 23h4" stroke="#f2e5c9" stroke-width="1.7" stroke-linecap="round"/>
+                        <path d="M12 26c0 2.2 1.8 4 4 4h13" fill="none" stroke="#d9824b" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-text"><strong>拾页</strong><small>CAMPUS BOOK MARKET</small></span>
+            </a>
+            <p>让每一本读过的书，都在校园里继续旅行。</p>
+        </div>
+        <div class="footer-col">
+            <h3>逛一逛</h3>
+            <a href="${ctx}/books">在售书架</a>
+            <a href="${ctx}/books/publish">发布二手书</a>
+            <a href="${ctx}/my/books">我的发布</a>
+        </div>
+        <div class="footer-col footer-note">
+            <h3>交易说明</h3>
+            <p>平台仅提供二手书信息发布、浏览、搜索与留言。</p>
+            <p>买卖双方线下联系、线下交易，平台不提供在线支付、订单、物流与交易担保。</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 拾页 · 校园二手书交易平台</span>
+        <span>Web 应用开发课程项目 · 仅用于教学演示</span>
+    </div>
+</footer>
+</body>
+</html>
