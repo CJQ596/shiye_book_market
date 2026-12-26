@@ -6,6 +6,8 @@
 
 ![首页截图](docs/screenshots/01-home.png)
 
+> **下次运行直接看：[运行说明.md](运行说明.md)**（Windows PowerShell 命令、8080 检查、Tomcat 环境变量、停止服务、重置数据库与常见报错对照）。
+
 ## 1. 项目简介
 
 本项目按 [校园二手书交易平台-开发需求文档.md](校园二手书交易平台-开发需求文档.md) v1.1 实现，**P0 与 P1 功能全部完成**。平台只提供二手书的信息发布、浏览、搜索、详情、留言和后台维护；买家与卖家线下联系、线下交易，不提供在线支付、订单、购物车、物流、私信或交易担保。
@@ -126,7 +128,16 @@ mvn clean package    # 运行测试并生成 target/bookmarket.war
    Copy-Item target\bookmarket.war "E:\develop\apache-tomcat-9.0.125\webapps\bookmarket.war" -Force
    ```
 
-3. 启动 Tomcat：运行 `%CATALINA_HOME%\bin\startup.bat`（或已在运行时等待 Tomcat 自动热部署）。
+3. 启动 Tomcat（PowerShell，先设置环境变量；8080 已在监听则跳过）：
+
+   ```powershell
+   $env:JAVA_HOME = 'E:\develop\jdk17\jdk-17.0.1'
+   $env:CATALINA_HOME = 'E:\develop\apache-tomcat-9.0.125'
+   $env:CATALINA_BASE = 'E:\develop\apache-tomcat-9.0.125'
+   & "$env:CATALINA_HOME\bin\startup.bat"
+   ```
+
+   详细步骤与排错见 [运行说明.md](运行说明.md)。
 4. 打开：**http://127.0.0.1:8080/bookmarket/**
 
 > 不要部署到 Tomcat 10+：本项目基于 `javax.servlet`，Tomcat 10 改用 `jakarta.servlet` 会启动失败。
